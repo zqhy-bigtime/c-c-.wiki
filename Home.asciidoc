@@ -1,5 +1,6 @@
-Welcome to the c-c- wiki!
-1 .#ifdef __cplusplus
+Welcome to the c/c++ wiki!
+
+1.#ifdef __cplusplus
 # define __BEGIN_DECLS      extern "C" {
 # define __END_DECLS        }
 首先，__cplusplus是cpp中的自定义宏，那么定义了这个宏的话表示这是一段cpp的代码，也就是说，上面的代码的含义是:
