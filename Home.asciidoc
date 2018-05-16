@@ -43,6 +43,7 @@ int sprintf( char *buffer, const char *format [, argument] ... );
   colloc与malloc类似,但是主要的区别是存储在已分配的内存空间中的值默认为0,使用malloc时,已分配的内存中可以是任意的值.
   colloc需要两个参数,第一个是需要分配内存的变量的个数,第二个是每个变量的大小.
 例如:P=(int*)colloc(n,colloc(int));
+
 6.
   函数功能： 打开一个文件
   函数原型：FILE * fopen(const char * path,const char * mode);
@@ -68,5 +69,6 @@ at+ 读写打开一个文本文件，允许读或在文本末追加数据。
 ab+ 读写打开一个二进制文件，允许读或在文件末追加数据。
 上述的形态字符串都可以再加一个b字符，如rb、w+b或ab＋等组合，加入b 字符用来告诉函数库打开的文件为二进制文件，而非纯文字文件。不过在POSIX系统，包含Linux都会忽略该字符。由fopen()所建立的新文件会具有S_IRUSR|S_IWUSR|S_IRGRP|S_IWGRP|S_IROTH|S_IWOTH(0666)权限，此文件权限也会参考umask 值。
 有些C编译系统可能不完全提供所有这些功能，有的C版本不用"r+","w+","a+",而用"rw","wr","ar"等，读者注意所用系统的规定。
+
 7.int fseek(FILE *stream, long offset, int fromwhere);函数设置文件指针stream的位置。
 如果执行成功，stream将指向以fromwhere为基准，偏移offset（指针偏移量）个字节的位置，函数返回0。如果执行失败(比如offset取值大于等于2*1024*1024*1024，即long的正数范围2G)，则不改变stream指向的位置，函数返回一个非0值.
