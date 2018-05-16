@@ -1,0 +1,72 @@
+Welcome to the c-c- wiki!
+1 .#ifdef __cplusplus
+# define __BEGIN_DECLS      extern "C" {
+# define __END_DECLS        }
+首先，__cplusplus是cpp中的自定义宏，那么定义了这个宏的话表示这是一段cpp的代码，也就是说，上面的代码的含义是:
+    如果这是一段cpp的代码，那么加入extern"C"{和}处理其中的代码。要明白为何使用extern"C"，还得从cpp中对函数的重载处理开始说起。在c++中，为了支持重载机制，在编译生成的汇编码中，要对函数的名字进行一些处理，加入比如函数的返回类型等等.而在C中，只是简单的函数名字而已，不会加入其他的信息.也就是说:C++和C对产生的函数名字的处理是不一样的.
+2.cpu 亲缘性
+ 利用glibc库中的sched_getaffinity接口，我们获取应用程序当前的cpu亲缘性，而通过sched_setaffinity接口则可以把应用程序绑定到固定的某个或某几cpu上运行。相关定义如下:
+#include <sched.h>
+void CPU_ZERO(cpu_set_t *set);
+void CPU_CLR(int cpu, cpu_set_t *set);
+void CPU_SET(int cpu, cpu_set_t *set);
+int CPU_ISSET(int cpu, cpu_set_t *set);
+int sched_getaffinity(pid_t pid, unsigned int cpusetsize, cpu_set_t *mask);
+int sched_setaffinity(pid_t pid, unsigned int cpusetsize, cpu_set_t *mask);
+cpu_set_t结构体定义如下：
+# define __CPU_SETSIZE  1024
+# define __NCPUBITS (8 * sizeof (__cpu_mask))
+typedef unsigned long int __cpu_mask;//unsigned long 32位机器大小为４B,64位大小位8B
+typedef struct
+{
+__cpu_mask __bits[__CPU_SETSIZE / __NCPUBITS];
+} cpu_set_t;
+
+3. fprintf()函数主要用于格式化信息输出到指定的文件流中
+fprintf()函数根据指定的format(格式)发送信息(参数)到由stream(流)指定的文件.因此fprintf()可以使得信息输出到指定的文件.比如
+char name[20] = "Mary";
+FILE *out;
+out = fopen( "output.txt", "w" );
+if( out != NULL )
+fprintf( out, "Hello %s\n", name );
+对于其输出格式参数,和printf()一样.
+fprintf()和printf()一样工作. fprintf()的返回值是输出的字符数,发生错误时返回一个负值.
+在有些地方,有这样的定义:printf(...)=fprintf(stdout,...).
+4.1.printf 是和标准输出文件(stdout)关联的,fprintf 则没有这个限制.
+
+4.2.fprintf是用于文件操作的，原型是int fprintf( FILE *stream, const char *format [, argument ]...);
+4.3.sprintf是格式化输出到一个字符串，fprintf是格式化输出到一个stream，通常是到文件。
+int fprintf( FILE *stream, const char *format [, argument ]...); 
+int sprintf( char *buffer, const char *format [, argument] ... );
+5.malloc它允许从空间内存池中分配内存,malloc()的参数是一个指定所需字节数的整数.
+例如:P=(int*)malloc(n*sizeof(int));
+  colloc与malloc类似,但是主要的区别是存储在已分配的内存空间中的值默认为0,使用malloc时,已分配的内存中可以是任意的值.
+  colloc需要两个参数,第一个是需要分配内存的变量的个数,第二个是每个变量的大小.
+例如:P=(int*)colloc(n,colloc(int));
+6.
+  函数功能： 打开一个文件
+  函数原型：FILE * fopen(const char * path,const char * mode);
+  相关函数：open，fclose，fopen_s[1]﻿ ，_wfopen
+　所需库： <stdio.h>
+  返回值： 文件顺利打开后，指向该流的文件指针就会被返回。若果文件打开失败则返回NULL，并把错误代码存在errno 中。
+ 一般而言，打开文件后会作一些文件读取或写入的动作，若打开文件失败，接下来的读写动作也无法顺利进行，所以在fopen()后请作错误判断及处理。
+参数说明：
+参数path字符串包含欲打开的文件路径及文件名，参数mode字符串则代表着流形态。
+mode有下列几种形态字符串:
+r 打开只读文件，该文件必须存在。
+r+ 打开可读写的文件，该文件必须存在。
+rb+ 读写打开一个二进制文件，只允许读写数据。
+rt+ 读写打开一个文本文件，允许读和写。
+w 打开只写文件，若文件存在则文件长度清为0，即该文件内容会消失。若文件不存在则建立该文件。
+w+ 打开可读写文件，若文件存在则文件长度清为零，即该文件内容会消失。若文件不存在则建立该文件。
+a 以附加的方式打开只写文件。若文件不存在，则会建立该文件，如果文件存在，写入的数据会被加到文件尾，即文件原先的内容会被保留。（EOF符保留）
+a+ 以附加方式打开可读写的文件。若文件不存在，则会建立该文件，如果文件存在，写入的数据会被加到文件尾后，即文件原先的内容会被保留。 （原来的EOF符不保留）
+wb 只写打开或新建一个二进制文件；只允许写数据。
+wb+ 读写打开或建立一个二进制文件，允许读和写。
+wt+ 读写打开或着建立一个文本文件；允许读写。
+at+ 读写打开一个文本文件，允许读或在文本末追加数据。
+ab+ 读写打开一个二进制文件，允许读或在文件末追加数据。
+上述的形态字符串都可以再加一个b字符，如rb、w+b或ab＋等组合，加入b 字符用来告诉函数库打开的文件为二进制文件，而非纯文字文件。不过在POSIX系统，包含Linux都会忽略该字符。由fopen()所建立的新文件会具有S_IRUSR|S_IWUSR|S_IRGRP|S_IWGRP|S_IROTH|S_IWOTH(0666)权限，此文件权限也会参考umask 值。
+有些C编译系统可能不完全提供所有这些功能，有的C版本不用"r+","w+","a+",而用"rw","wr","ar"等，读者注意所用系统的规定。
+7.int fseek(FILE *stream, long offset, int fromwhere);函数设置文件指针stream的位置。
+如果执行成功，stream将指向以fromwhere为基准，偏移offset（指针偏移量）个字节的位置，函数返回0。如果执行失败(比如offset取值大于等于2*1024*1024*1024，即long的正数范围2G)，则不改变stream指向的位置，函数返回一个非0值.
